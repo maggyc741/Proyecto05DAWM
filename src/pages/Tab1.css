@@ -14,3 +14,37 @@
   margin: 0 auto;
   max-width: 500px;
 }
+
+.recipe-detail {
+  text-align: left;
+  padding-bottom: 20px;
+}
+
+.recipe-detail-image {
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+  border-radius: 15px;
+  margin-bottom: 15px;
+}
+
+.recipe-detail h2 {
+  margin-top: 10px;
+  font-size: 1.6rem;
+}
+
+.recipe-detail h3 {
+  margin-top: 25px;
+}
+
+.recipe-detail ul {
+  padding-left: 20px;
+}
+
+.recipe-detail li {
+  margin-bottom: 8px;
+}
+
+.recipe-instructions {
+  line-height: 1.6;
+}

@@ -4,9 +4,13 @@ import {
   IonPage,
   IonTitle,
   IonToolbar,
+  IonModal,
+  IonButton,
 } from '@ionic/react';
 
 import useFetchMeals from '../hooks/useFetchMeals';
+
+import useFavorites from '../hooks/useFavorites';
 
 import { useState } from 'react';
 
@@ -21,6 +25,12 @@ const Tab1: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const { meals, loading, error } = useFetchMeals();
+
+  const {
+    addFavorite,
+    removeFavorite,
+    isFavorite
+  } = useFavorites();
 
   const [selectedMealId, setSelectedMealId] = useState<string | null>(null);
 
@@ -42,8 +52,6 @@ const Tab1: React.FC = () => {
   );
 
 
-
-
   return (
     <IonPage>
 
@@ -52,6 +60,7 @@ const Tab1: React.FC = () => {
           <IonTitle>UMAMIX</IonTitle>
         </IonToolbar>
       </IonHeader>
+
 
       <IonContent fullscreen>
 
@@ -64,16 +73,25 @@ const Tab1: React.FC = () => {
             y encuentra algo delicioso para preparar.
           </p>
 
+
           {loading && <p>Cargando recetas...</p>}
 
           {error && <p>{error}</p>}
 
+
           {!loading && !error && (
+
             <div>
 
-              <p>Recetas encontradas: {meals.length}</p>
+              <p>
+                Recetas encontradas: {meals.length}
+              </p>
+
+
+              {/* RECETAS */}
 
               {currentMeals.map((meal) => (
+
                 <RecipeCard
                   key={meal.idMeal}
                   id={meal.idMeal}
@@ -81,7 +99,11 @@ const Tab1: React.FC = () => {
                   image={meal.strMealThumb}
                   onClick={() => setSelectedMealId(meal.idMeal)}
                 />
+
               ))}
+
+
+              {/* PAGINACIÓN */}
 
               <div className="pagination">
 
@@ -92,9 +114,11 @@ const Tab1: React.FC = () => {
                   ← Anterior
                 </button>
 
+
                 <span>
                   {currentPage} / {totalPages}
                 </span>
+
 
                 <button
                   onClick={() => setCurrentPage(currentPage + 1)}
@@ -105,64 +129,185 @@ const Tab1: React.FC = () => {
 
               </div>
 
-              {selectedMealId && (
-                <div className="recipe-detail">
+
+              {/* MODAL DE DETALLES */}
+
+              <IonModal
+                isOpen={selectedMealId !== null}
+                onDidDismiss={() => setSelectedMealId(null)}
+              >
+
+                <IonHeader>
+
+                  <IonToolbar>
+
+                    <IonTitle>
+                      Detalle de receta
+                    </IonTitle>
+
+                  </IonToolbar>
+
+                </IonHeader>
+
+
+                <IonContent className="ion-padding">
+
+                  {/* Cargando */}
 
                   {detailLoading && (
-                    <p>Cargando detalles de la receta...</p>
+                    <p>
+                      Cargando detalles de la receta...
+                    </p>
                   )}
+
+
+                  {/* Error */}
 
                   {detailError && (
-                    <p>{detailError}</p>
+                    <p>
+                      {detailError}
+                    </p>
                   )}
 
+
+                  {/* INFORMACIÓN DE LA RECETA */}
+
                   {meal && (
-                    <>
+
+                    <div className="recipe-detail">
+
+
+                      {/* Imagen */}
+
                       <img
                         src={meal.strMealThumb}
                         alt={meal.strMeal}
+                        className="recipe-detail-image"
                       />
 
-                      <h2>{meal.strMeal}</h2>
+
+                      {/* Nombre */}
+
+                      <h2>
+                        {meal.strMeal}
+                      </h2>
+
+
+                      {/* Información básica */}
 
                       <p>
-                        <strong>Categoría:</strong> {meal.strCategory}
+                        <strong>Categoría:</strong>{' '}
+                        {meal.strCategory}
                       </p>
+
 
                       <p>
-                        <strong>Origen:</strong> {meal.strArea}
+                        <strong>Origen:</strong>{' '}
+                        {meal.strArea}
                       </p>
 
-                      <h3>Ingredientes</h3>
+
+                      {/* Ingredientes */}
+
+                      <h3>
+                        Ingredientes
+                      </h3>
+
+
                       <ul>
-                        {Array.from({ length: 20 }, (_, index) => {
-                          const ingredient =
-                            meal[`strIngredient${index + 1}`];
 
-                          const measure =
-                            meal[`strMeasure${index + 1}`];
+                        {Array.from(
+                          { length: 20 },
+                          (_, index) => {
 
-                          if (!ingredient) {
-                            return null;
+                            const ingredient =
+                              meal[`strIngredient${index + 1}`];
+
+                            const measure =
+                              meal[`strMeasure${index + 1}`];
+
+
+                            if (!ingredient) {
+                              return null;
+                            }
+
+
+                            return (
+
+                              <li key={index}>
+
+                                {measure}{' '}
+                                {ingredient}
+
+                              </li>
+
+                            );
+
                           }
+                        )}
 
-                          return (
-                            <li key={index}>
-                              {measure} {ingredient}
-                            </li>
-                          );
-                        })}
                       </ul>
 
-                      <h3>Preparación</h3>
-                      <p>{meal.strInstructions}</p>
-                    </>
+
+                      {/* Preparación */}
+
+                      <h3>
+                        Preparación
+                      </h3>
+
+
+                      <p className="recipe-instructions">
+                        {meal.strInstructions}
+                      </p>
+
+                      <IonButton
+                        expand="block"
+                        onClick={() => {
+
+                          if (isFavorite(meal.idMeal)) {
+
+                            removeFavorite(meal.idMeal);
+
+                          } else {
+
+                            addFavorite({
+                              idMeal: meal.idMeal,
+                              strMeal: meal.strMeal,
+                              strMealThumb: meal.strMealThumb,
+                            });
+
+                          }
+
+                        }}
+                      >
+                        {isFavorite(meal.idMeal)
+                          ? '❤️ Quitar de favoritos'
+                          : '♡ Guardar en favoritos'
+                        }
+                      </IonButton>
+
+
+                      {/* Cerrar */}
+
+                      <IonButton
+                        expand="block"
+                        onClick={() => setSelectedMealId(null)}
+                      >
+                        Cerrar
+                      </IonButton>
+
+
+                    </div>
+
                   )}
 
-                </div>
-              )}
+                </IonContent>
+
+              </IonModal>
+
 
             </div>
+
           )}
 
         </div>
@@ -172,5 +317,6 @@ const Tab1: React.FC = () => {
     </IonPage>
   );
 };
+
 
 export default Tab1;
